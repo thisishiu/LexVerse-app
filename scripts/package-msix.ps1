@@ -80,51 +80,37 @@ function New-PackageAsset {
     )
 
     Add-Type -AssemblyName System.Drawing
+    Add-Type -AssemblyName PresentationCore
+    $iconPath = Join-Path $repositoryRoot 'src\LexVerse.App\Assets\app.ico'
+    $decoder = [System.Windows.Media.Imaging.BitmapDecoder]::Create(
+        [uri]::new($iconPath),
+        [System.Windows.Media.Imaging.BitmapCreateOptions]::PreservePixelFormat,
+        [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
+    $frame = $decoder.Frames | Sort-Object PixelWidth -Descending | Select-Object -First 1
+    $encoder = [System.Windows.Media.Imaging.PngBitmapEncoder]::new()
+    $encoder.Frames.Add($frame)
+    $stream = [System.IO.MemoryStream]::new()
+    $encoder.Save($stream)
+    $stream.Position = 0
+    $source = [System.Drawing.Image]::FromStream($stream)
     $bitmap = [System.Drawing.Bitmap]::new($Width, $Height)
     $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
     try {
-        $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-        $graphics.Clear([System.Drawing.Color]::FromArgb(15, 18, 24))
-
-        $side = [Math]::Max(1, [Math]::Floor([Math]::Min($Width, $Height) * 0.72))
+        $graphics.Clear([System.Drawing.Color]::Transparent)
+        $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+        $graphics.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+        $side = [Math]::Min($Width, $Height)
         $left = [Math]::Floor(($Width - $side) / 2)
         $top = [Math]::Floor(($Height - $side) / 2)
-        $radius = [Math]::Max(2, [Math]::Floor($side * 0.22))
-        $pathShape = [System.Drawing.Drawing2D.GraphicsPath]::new()
-        try {
-            $diameter = $radius * 2
-            $pathShape.AddArc($left, $top, $diameter, $diameter, 180, 90)
-            $pathShape.AddArc($left + $side - $diameter, $top, $diameter, $diameter, 270, 90)
-            $pathShape.AddArc($left + $side - $diameter, $top + $side - $diameter, $diameter, $diameter, 0, 90)
-            $pathShape.AddArc($left, $top + $side - $diameter, $diameter, $diameter, 90, 90)
-            $pathShape.CloseFigure()
-            $yellow = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(247, 185, 70))
-            try { $graphics.FillPath($yellow, $pathShape) } finally { $yellow.Dispose() }
-        }
-        finally {
-            $pathShape.Dispose()
-        }
-
-        $fontSize = [Math]::Max(6, [Math]::Floor($side * 0.34))
-        $font = [System.Drawing.Font]::new('Segoe UI', $fontSize, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-        $brush = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(15, 18, 24))
-        $format = [System.Drawing.StringFormat]::new()
-        try {
-            $format.Alignment = [System.Drawing.StringAlignment]::Center
-            $format.LineAlignment = [System.Drawing.StringAlignment]::Center
-            $graphics.DrawString('LV', $font, $brush, [System.Drawing.RectangleF]::new($left, $top, $side, $side), $format)
-        }
-        finally {
-            $format.Dispose()
-            $brush.Dispose()
-            $font.Dispose()
-        }
+        $graphics.DrawImage($source, [System.Drawing.Rectangle]::new($left, $top, $side, $side))
 
         $bitmap.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
     }
     finally {
         $graphics.Dispose()
         $bitmap.Dispose()
+        $source.Dispose()
+        $stream.Dispose()
     }
 }
 
