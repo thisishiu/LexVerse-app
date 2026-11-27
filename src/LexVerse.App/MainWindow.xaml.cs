@@ -44,6 +44,7 @@ public partial class MainWindow : Window
     private readonly IPrivacyPreferencesService _privacyPreferences;
     private readonly IDesktopPreferencesService _desktopPreferences;
     private readonly WpfRealtimeOverlayOutput _realtimeOutput;
+    private readonly LexVerse.Application.Feedback.IFeedbackSender _feedback;
     private readonly int _moduleCount;
     private string _sourceLanguage = "auto";
     private string _targetLanguage = "vi";
@@ -79,7 +80,8 @@ public partial class MainWindow : Window
         CommerceCoordinator commerce,
         IPrivacyPreferencesService privacyPreferences,
         IDesktopPreferencesService desktopPreferences,
-        WpfRealtimeOverlayOutput realtimeOutput)
+        WpfRealtimeOverlayOutput realtimeOutput,
+        LexVerse.Application.Feedback.IFeedbackSender feedback)
     {
         ArgumentNullException.ThrowIfNull(popupModule);
         ArgumentNullException.ThrowIfNull(realtimeModule);
@@ -90,6 +92,7 @@ public partial class MainWindow : Window
         ArgumentNullException.ThrowIfNull(privacyPreferences);
         ArgumentNullException.ThrowIfNull(desktopPreferences);
         ArgumentNullException.ThrowIfNull(realtimeOutput);
+        ArgumentNullException.ThrowIfNull(feedback);
 
         _popupModule = popupModule;
         _realtimeModule = realtimeModule;
@@ -99,6 +102,7 @@ public partial class MainWindow : Window
         _privacyPreferences = privacyPreferences;
         _desktopPreferences = desktopPreferences;
         _realtimeOutput = realtimeOutput;
+        _feedback = feedback;
         InitializeComponent();
         _realtimeOutput.AttachMainWindow(this);
         InitializeHybridUiHost();

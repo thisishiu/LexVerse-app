@@ -1828,3 +1828,32 @@ input:disabled {
 .browse-plans-action p { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
 .browse-plans-action .button { max-width: 100%; white-space: normal; text-align: left; }
 .browse-plans-action .button svg { flex-shrink: 0; }
+
+/* Feedback panel */
+.feedback-panel { margin-top: 16px; }
+.feedback-form { display: grid; gap: 14px; }
+.feedback-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.feedback-form legend { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.feedback-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.feedback-kinds legend { width: 100%; }
+.feedback-kinds label {
+  position: relative; padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: 999px;
+  font-size: 13px; cursor: pointer; background: var(--surface); transition: background var(--motion-fast), color var(--motion-fast);
+}
+.feedback-kinds label.is-selected { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.feedback-kinds input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.feedback-kinds label:has(input:focus-visible) { outline: 2px solid var(--info); outline-offset: 2px; }
+.feedback-stars { display: flex; gap: 2px; }
+.feedback-stars legend { width: 100%; }
+.feedback-stars button {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px;
+  background: transparent; color: var(--border-strong); cursor: pointer; transition: color var(--motion-fast), transform var(--motion-fast);
+}
+.feedback-stars button.is-on { color: #e0a100; }
+.feedback-stars button:hover { transform: scale(1.08); }
+.feedback-stars button:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
+.feedback-form textarea { resize: vertical; min-height: 96px; }
+.feedback-count { justify-self: end; color: var(--text-subtle); font-size: 12px; }
+.feedback-note { margin: 0; color: var(--text-muted); font-size: 12.5px; }
+.feedback-sent { margin: 0; padding: 10px 12px; border-radius: var(--radius-small); background: var(--success-soft); color: var(--success); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .feedback-stars button, .feedback-kinds label { transition: none; } .feedback-stars button:hover { transform: none; } }

@@ -3,6 +3,7 @@ using System.Net.Http;
 using LexVerse.Application.Account;
 using LexVerse.Application.Commerce;
 using LexVerse.Application.Diagnostics;
+using LexVerse.Application.Feedback;
 using LexVerse.Application.Desktop;
 using LexVerse.Application.Modules;
 using LexVerse.Application.Popup;
@@ -21,6 +22,7 @@ using LexVerse.Infrastructure.Privacy;
 using LexVerse.Infrastructure.Windows;
 using LexVerse.Infrastructure.Configuration;
 using LexVerse.Infrastructure.Desktop;
+using LexVerse.Infrastructure.Feedback;
 
 namespace LexVerse.App;
 
@@ -135,7 +137,8 @@ public sealed class AppCompositionRoot : IDisposable
             Commerce,
             _privacyPreferences,
             _desktopPreferences,
-            _realtimeOutput);
+            _realtimeOutput,
+            CreateFeedbackSender(_backendHttpClient, _accountProvider));
     }
 
     public void Dispose()
@@ -272,6 +275,24 @@ public sealed class AppCompositionRoot : IDisposable
         catch (ArgumentException)
         {
             return new UnavailableCommerceBackend();
+        }
+    }
+
+    private static IFeedbackSender CreateFeedbackSender(HttpClient httpClient, IAccountSessionProvider accounts)
+    {
+        // Explicit endpoint, else <account endpoint>/feedback (https://host/me -> https://host/me/feedback).
+        var endpoint = GetAbsoluteUri("LEXVERSE_FEEDBACK_ENDPOINT")
+            ?? (GetAbsoluteUri("LEXVERSE_ACCOUNT_ENDPOINT") is { } account
+                ? new Uri(account.AbsoluteUri.TrimEnd('/') + "/feedback")
+                : null);
+        if (endpoint is null || !accounts.IsConfigured) return new UnavailableFeedbackSender();
+        try
+        {
+            return new RemoteFeedbackSender(httpClient, endpoint, accounts);
+        }
+        catch (ArgumentException)
+        {
+            return new UnavailableFeedbackSender();
         }
     }
 

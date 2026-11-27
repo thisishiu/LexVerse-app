@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { RouteProps } from "../../app/route-types";
 import { subscriptionErrorMessage } from "../../subscriptionErrors";
+import { FeedbackPanel } from "../../components/FeedbackPanel";
 
 export function AccountPage({ app }: RouteProps) {
   const {
@@ -199,6 +200,8 @@ export function AccountPage({ app }: RouteProps) {
           </div>
         </section>
       </div>
+
+      <FeedbackPanel bridge={bridge} signedIn={signedIn} isVietnamese={isVietnamese} />
 
       {checkoutOpen && (
         <div className="inline-notice notice-info" role="status">

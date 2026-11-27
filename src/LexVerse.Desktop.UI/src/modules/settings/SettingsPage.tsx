@@ -3,6 +3,7 @@ import { GuideOption } from "../../components/GuideOption";
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
 import {
   CircleHelp,
+  MessageSquareHeart,
   Gauge,
   Keyboard,
   Languages,
@@ -53,7 +54,7 @@ const defaultSettings: DesktopSettings = {
   shortcuts: defaultShortcuts
 };
 
-export function SettingsPage({ app }: RouteProps) {
+export function SettingsPage({ app, navigate }: RouteProps) {
   const { snapshot, bridge, busy, run, privacySaving, privacyError } = app;
   const [activeTab, setActiveTab] = useState<SettingsTab>("general");
 
@@ -216,6 +217,12 @@ export function SettingsPage({ app }: RouteProps) {
                 <span className="action-with-help"><button type="button" className="button button-quiet" onClick={() => void run(t("Opening help", "Đang mở trợ giúp"), () => bridge.command("external.openHelp"))}>
                   <CircleHelp size={16} /> {t("Help and source", "Trợ giúp và mã nguồn")}
                 </button><GuideOption label={t("Help and source", "Trợ giúp và mã nguồn")} /></span>
+                <button type="button" className="button button-quiet" onClick={() => {
+                  navigate("account");
+                  window.requestAnimationFrame(() => document.getElementById("feedback")?.scrollIntoView({ block: "start" }));
+                }}>
+                  <MessageSquareHeart size={16} /> {t("Send feedback", "Gửi góp ý")}
+                </button>
               </div>
             </div>
           )}

@@ -16,6 +16,7 @@ public partial class MainWindow
     private string? _selectedWindowName;
     private sealed record WindowStartPayload(string WindowId);
     private sealed record ExplanationModePayload(bool Active);
+    private sealed record FeedbackPayload(string Kind, int? Rating, string? Message, string? IdempotencyKey);
     private bool _desktopExplanationModeActive;
     private const string DesktopUiHostName = "app.lexverse.local";
     private const string DesktopUiOrigin = "https://app.lexverse.local";
@@ -218,6 +219,10 @@ public partial class MainWindow
             PostDesktopResult(command.Id, false, errorCode: exception.Code);
             PublishDesktopSnapshot();
         }
+        catch (LexVerse.Application.Feedback.FeedbackSendException exception)
+        {
+            PostDesktopResult(command.Id, false, errorCode: exception.Code);
+        }
         catch (JsonException)
         {
             PostDesktopResult(command.Id, false, errorCode: "invalid-payload");
@@ -380,6 +385,22 @@ public partial class MainWindow
                 await RunCommerceOperationAsync(
                     token => _commerce.StartCheckoutAsync(payload.OfferId, token),
                     "Creating secure checkout...");
+                return null;
+            }
+
+            case "feedback.submit":
+            {
+                var payload = DesktopBridgeProtocol.DeserializePayload<FeedbackPayload>(command.Payload);
+                // The UI owns the key so a retry after a timeout cannot create a duplicate.
+                if (!Guid.TryParse(payload.IdempotencyKey, out var key))
+                    throw new DesktopBridgePayloadException("invalid-payload");
+                var submission = new LexVerse.Application.Feedback.FeedbackSubmission(
+                    payload.Kind ?? string.Empty, payload.Rating, payload.Message ?? string.Empty, AppVersion);
+                if (submission.Validate() is { } invalid)
+                    throw new DesktopBridgePayloadException(invalid);
+                if (!_feedback.IsConfigured)
+                    throw new DesktopBridgePayloadException("feedback-unavailable");
+                await _feedback.SendAsync(submission, key, _desktopUiLifetime?.Token ?? CancellationToken.None);
                 return null;
             }
 
@@ -691,6 +712,9 @@ public partial class MainWindow
         }
         WebUi.Dispose();
     }
+
+    private static readonly string? AppVersion =
+        System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version?.ToString();
 
     private sealed record QuickTranslationPayload(
         string Text,

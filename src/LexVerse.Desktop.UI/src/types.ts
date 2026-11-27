@@ -24,6 +24,7 @@ export type CommandType =
   | "commerce.checkout"
   | "commerce.openPlans"
   | "commerce.restore"
+  | "feedback.submit"
   | "external.openHelp";
 
 export interface BridgeCommand<T = unknown> {

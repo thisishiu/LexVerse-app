@@ -53,7 +53,8 @@ it("shows the granted plan separately from an unpaid selected offer and upcoming
   const app = { snapshot, bridge: { command: vi.fn() }, selectedOffer: "pro:1", setSelectedOffer: vi.fn(), run: vi.fn() } as unknown as RouteProps["app"];
   const { rerender } = render(<AccountPage app={app} navigate={vi.fn()} />);
   expect(screen.getByRole("region", { name: "Current plan" })).toHaveTextContent("Free");
-  expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+  // Plan offers are never radio choices here; the feedback form's kind radios are unrelated.
+  expect(screen.queryAllByRole("radio").filter(radio => !radio.closest("#feedback"))).toHaveLength(0);
   expect(screen.queryByRole("button", { name: /Continue to checkout/ })).not.toBeInTheDocument();
   expect(screen.getByText(/Payment pending until/)).toBeInTheDocument();
   snapshot.commerce.subscription!.current.displayName = "Pro";
@@ -115,7 +116,8 @@ it.each([true, false])("opens web plans independently of account and catalog (%s
   expect(command).toHaveBeenCalledWith("commerce.openPlans");
   expect(command.mock.calls[0]).toHaveLength(1);
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-  expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+  // Plan offers are never radio choices here; the feedback form's kind radios are unrelated.
+  expect(screen.queryAllByRole("radio").filter(radio => !radio.closest("#feedback"))).toHaveLength(0);
   expect(screen.queryByText("Available plans")).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Back to account" })).not.toBeInTheDocument();
 });

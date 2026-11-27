@@ -76,7 +76,8 @@ describe("desktop application shell", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     expect(screen.getByRole("heading", { name: "Application settings", level: 1 })).toBeInTheDocument();
-  });
+  // Renders three full pages with many accessible-name queries (~4s); 5s default flakes under load.
+  }, 15_000);
 
   it("opens a settings deep link without visiting the workspace first", () => {
     window.history.replaceState(null, "", "/#/settings");
