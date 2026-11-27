@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
-import { MessageSquareHeart, Send, Star } from "lucide-react";
+import { CheckCircle2, MessageSquareHeart, Send, ShieldCheck, Star } from "lucide-react";
 import type { DesktopBridge } from "../bridge";
 import { feedbackErrorMessage } from "../feedbackErrors";
 
@@ -56,6 +56,9 @@ export function FeedbackPanel({ bridge, signedIn, isVietnamese }: FeedbackPanelP
   }
 
   const shown = hover ?? rating ?? 0;
+  const ratingLabels = isVietnamese
+    ? ["Rất tệ", "Chưa tốt", "Tạm được", "Tốt", "Tuyệt vời"]
+    : ["Poor", "Fair", "Okay", "Good", "Excellent"];
   return (
     <section className="panel feedback-panel" id="feedback" aria-labelledby="feedback-title">
       <header className="panel-heading">
@@ -63,58 +66,69 @@ export function FeedbackPanel({ bridge, signedIn, isVietnamese }: FeedbackPanelP
           <div className="panel-icon panel-icon-blue"><MessageSquareHeart size={19} /></div>
           <div>
             <h3 id="feedback-title">{t("Feedback & rating", "Góp ý & đánh giá")}</h3>
-            <p>{t("Tell us what works and what does not. We read every message.", "Cho chúng tôi biết điều gì tốt và điều gì chưa. Mọi góp ý đều được đọc.")}</p>
+            <p className="feedback-subtitle">{t("Tell us what works and what does not. We read every message.", "Cho chúng tôi biết điều gì tốt và điều gì chưa. Mọi góp ý đều được đọc.")}</p>
           </div>
         </div>
       </header>
       {!signedIn ? (
-        <p className="feedback-note">{t("Sign in to send feedback from the app.", "Đăng nhập để gửi góp ý từ app.")}</p>
+        <p className="feedback-body feedback-note">{t("Sign in to send feedback from the app.", "Đăng nhập để gửi góp ý từ app.")}</p>
       ) : (
-        <form className="feedback-form" onSubmit={(event) => void submit(event)} noValidate>
-          <fieldset className="feedback-kinds">
-            <legend>{t("Type", "Loại góp ý")}</legend>
-            {kinds.map(([value, english, vietnamese]) => (
-              <label key={value} className={value === kind ? "is-selected" : undefined}>
-                <input type="radio" name="feedback-kind" value={value} checked={value === kind} onChange={() => setKind(value)} />
-                {t(english, vietnamese)}
-              </label>
-            ))}
-          </fieldset>
-          <fieldset className="feedback-stars" onMouseLeave={() => setHover(undefined)}>
-            <legend>{t("Rating (optional)", "Chấm điểm (không bắt buộc)")}</legend>
-            {[1, 2, 3, 4, 5].map((score) => (
-              <button
-                key={score}
-                type="button"
-                aria-label={t(`${score} star${score > 1 ? "s" : ""}`, `${score} sao`)}
-                aria-pressed={rating === score}
-                className={score <= shown ? "is-on" : undefined}
-                onMouseEnter={() => setHover(score)}
-                onClick={() => setRating(current => current === score ? undefined : score)}
-              >
-                <Star size={22} aria-hidden="true" fill={score <= shown ? "currentColor" : "none"} />
-              </button>
-            ))}
-          </fieldset>
-          <label className="field-stack">
-            <span>{t("Message", "Nội dung")}</span>
-            <textarea
-              value={message}
-              maxLength={MAX_LENGTH}
-              rows={4}
-              placeholder={t("For a bug, describe what you did and what you expected.", "Với lỗi, hãy ghi bạn đang làm gì và kết quả mong đợi.")}
-              onChange={(event) => { setMessage(event.target.value); setSent(false); }}
-            />
-            <small className="feedback-count">{message.length.toLocaleString()}/{MAX_LENGTH.toLocaleString()}</small>
-          </label>
-          <p className="feedback-note">{t("Only your message, rating and app version are sent. No translated text or screenshots.", "Chỉ gửi nội dung góp ý, điểm và phiên bản app. Không gửi văn bản đã dịch hay ảnh chụp màn hình.")}</p>
-          {error && <p className="settings-inline-error" role="alert">{feedbackErrorMessage(error, isVietnamese)}</p>}
-          {sent && <p className="feedback-sent" role="status">{t("Thank you! Your feedback was sent.", "Cảm ơn bạn! Góp ý đã được gửi.")}</p>}
-          <div>
-            <button type="submit" className="button button-primary" disabled={sending}>
-              <Send size={16} /> {sending ? t("Sending…", "Đang gửi…") : t("Send feedback", "Gửi góp ý")}
-            </button>
+        <form onSubmit={(event) => void submit(event)} noValidate>
+          <div className="feedback-body">
+            <div className="feedback-choices">
+              <fieldset className="feedback-field">
+                <legend>{t("Type", "Loại góp ý")}</legend>
+                <div className="feedback-segments">
+                  {kinds.map(([value, english, vietnamese]) => (
+                    <label key={value} className={value === kind ? "is-selected" : undefined}>
+                      <input type="radio" name="feedback-kind" value={value} checked={value === kind} onChange={() => setKind(value)} />
+                      {t(english, vietnamese)}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset className="feedback-field" onMouseLeave={() => setHover(undefined)}>
+                <legend>{t("Rating", "Chấm điểm")} <span>{t("optional", "không bắt buộc")}</span></legend>
+                <div className="feedback-stars">
+                  {[1, 2, 3, 4, 5].map((score) => (
+                    <button
+                      key={score}
+                      type="button"
+                      aria-label={t(`${score} star${score > 1 ? "s" : ""}`, `${score} sao`)}
+                      aria-pressed={rating === score}
+                      className={score <= shown ? "is-on" : undefined}
+                      onMouseEnter={() => setHover(score)}
+                      onClick={() => setRating(current => current === score ? undefined : score)}
+                    >
+                      <Star size={20} aria-hidden="true" fill={score <= shown ? "currentColor" : "none"} />
+                    </button>
+                  ))}
+                  <span className="feedback-rating-label" aria-hidden="true">{shown ? ratingLabels[shown - 1] : ""}</span>
+                </div>
+              </fieldset>
+            </div>
+            <label className="feedback-field feedback-message">
+              <span className="feedback-message-head">
+                <span>{t("Message", "Nội dung")}</span>
+                <small>{message.length.toLocaleString()}/{MAX_LENGTH.toLocaleString()}</small>
+              </span>
+              <textarea
+                value={message}
+                maxLength={MAX_LENGTH}
+                rows={4}
+                placeholder={t("For a bug, describe what you did and what you expected.", "Với lỗi, hãy ghi bạn đang làm gì và kết quả mong đợi.")}
+                onChange={(event) => { setMessage(event.target.value); setSent(false); }}
+              />
+            </label>
+            {error && <p className="feedback-alert" role="alert">{feedbackErrorMessage(error, isVietnamese)}</p>}
+            {sent && <p className="feedback-sent" role="status"><CheckCircle2 size={16} aria-hidden="true" /> {t("Thank you! Your feedback was sent.", "Cảm ơn bạn! Góp ý đã được gửi.")}</p>}
           </div>
+          <footer className="feedback-footer">
+            <p className="feedback-note"><ShieldCheck size={14} aria-hidden="true" /> {t("Only your message, rating and app version are sent. No translated text or screenshots.", "Chỉ gửi nội dung, điểm và phiên bản app. Không gửi văn bản đã dịch hay ảnh chụp màn hình.")}</p>
+            <button type="submit" className="button button-primary" disabled={sending}>
+              <Send size={15} /> {sending ? t("Sending…", "Đang gửi…") : t("Send feedback", "Gửi góp ý")}
+            </button>
+          </footer>
         </form>
       )}
     </section>

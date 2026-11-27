@@ -1830,30 +1830,59 @@ input:disabled {
 .browse-plans-action .button svg { flex-shrink: 0; }
 
 /* Feedback panel */
-.feedback-panel { margin-top: 16px; }
-.feedback-form { display: grid; gap: 14px; }
-.feedback-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-.feedback-form legend { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
-.feedback-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
-.feedback-kinds legend { width: 100%; }
-.feedback-kinds label {
-  position: relative; padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: 999px;
-  font-size: 13px; cursor: pointer; background: var(--surface); transition: background var(--motion-fast), color var(--motion-fast);
+.feedback-panel { margin: 16px 0 96px; overflow: hidden; } /* bottom space clears the floating guide button */
+.feedback-panel > .panel-heading { border-bottom: 1px solid var(--border); }
+.feedback-subtitle { margin: 3px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+.feedback-body { display: grid; gap: 18px; padding: 18px 20px 20px; }
+.feedback-choices { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 40px; }
+.feedback-field { min-width: 0; margin: 0; padding: 0; border: 0; }
+.feedback-field legend, .feedback-message-head {
+  display: flex; align-items: baseline; gap: 6px; margin: 0 0 8px; padding: 0;
+  color: var(--text-muted); font-size: 11px; font-weight: 650; letter-spacing: .02em;
 }
-.feedback-kinds label.is-selected { background: var(--accent); border-color: var(--accent); color: var(--surface); }
-.feedback-kinds input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.feedback-kinds label:has(input:focus-visible) { outline: 2px solid var(--info); outline-offset: 2px; }
-.feedback-stars { display: flex; gap: 2px; }
-.feedback-stars legend { width: 100%; }
+.feedback-field legend span { font-weight: 500; color: var(--text-subtle); }
+.feedback-segments { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--surface-strong); }
+.feedback-segments label {
+  position: relative; padding: 6px 14px; border-radius: 8px; color: var(--text-muted);
+  font-size: 12.5px; font-weight: 600; cursor: pointer;
+  transition: background var(--motion-fast), color var(--motion-fast), box-shadow var(--motion-fast);
+}
+.feedback-segments label:hover { color: var(--text); }
+.feedback-segments label.is-selected { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(23 32 51 / 12%); }
+.feedback-segments input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.feedback-segments label:has(input:focus-visible) { outline: 2px solid var(--info); outline-offset: 1px; }
+.feedback-stars { display: flex; align-items: center; min-height: 36px; }
 .feedback-stars button {
-  display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px;
-  background: transparent; color: var(--border-strong); cursor: pointer; transition: color var(--motion-fast), transform var(--motion-fast);
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px;
+  background: transparent; color: var(--border-strong); cursor: pointer;
+  transition: color var(--motion-fast), transform var(--motion-fast);
 }
-.feedback-stars button.is-on { color: #e0a100; }
-.feedback-stars button:hover { transform: scale(1.08); }
-.feedback-stars button:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
-.feedback-form textarea { resize: vertical; min-height: 96px; }
-.feedback-count { justify-self: end; color: var(--text-subtle); font-size: 12px; }
-.feedback-note { margin: 0; color: var(--text-muted); font-size: 12.5px; }
-.feedback-sent { margin: 0; padding: 10px 12px; border-radius: var(--radius-small); background: var(--success-soft); color: var(--success); font-size: 13px; }
-@media (prefers-reduced-motion: reduce) { .feedback-stars button, .feedback-kinds label { transition: none; } .feedback-stars button:hover { transform: none; } }
+.feedback-stars button.is-on { color: #e5a50a; }
+.feedback-stars button:hover { transform: scale(1.1); }
+.feedback-stars button:focus-visible { outline: 2px solid var(--info); outline-offset: 0; }
+.feedback-rating-label { min-width: 64px; margin-left: 8px; color: var(--text-muted); font-size: 12px; font-weight: 600; }
+.feedback-message { display: block; }
+.feedback-message-head { justify-content: space-between; }
+.feedback-message-head small { color: var(--text-subtle); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.feedback-message textarea {
+  display: block; width: 100%; min-height: 104px; padding: 10px 12px; resize: vertical;
+  border: 1px solid var(--border); border-radius: var(--radius-small); background: var(--surface-muted);
+  color: var(--text); font: inherit; font-size: 13px; line-height: 1.55;
+  transition: border-color var(--motion-fast), background var(--motion-fast), box-shadow var(--motion-fast);
+}
+.feedback-message textarea::placeholder { color: var(--text-subtle); }
+.feedback-message textarea:focus { outline: none; border-color: var(--border-strong); background: var(--surface); box-shadow: 0 0 0 3px var(--accent-soft); }
+.feedback-alert, .feedback-sent { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 12px; border-radius: var(--radius-small); font-size: 12.5px; }
+.feedback-alert { background: var(--danger-soft); color: var(--danger); }
+.feedback-sent { background: var(--success-soft); color: var(--success); font-weight: 600; }
+.feedback-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 12px 20px; border-top: 1px solid var(--border); background: var(--surface-muted);
+}
+.feedback-note { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--text-subtle); font-size: 11.5px; line-height: 1.5; }
+.feedback-note svg { flex: 0 0 auto; }
+p.feedback-body.feedback-note { padding: 18px 20px; font-size: 12.5px; color: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) {
+  .feedback-stars button, .feedback-segments label, .feedback-message textarea { transition: none; }
+  .feedback-stars button:hover { transform: none; }
+}
