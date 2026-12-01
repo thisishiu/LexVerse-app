@@ -107,7 +107,7 @@ public sealed class DesktopPreferencesTests
             PopupShortcut = "   "
         }.Normalize();
 
-        Assert.Equal("en", normalized.AppLanguage);
+        Assert.Equal("vi", normalized.AppLanguage);
         Assert.Equal("auto", normalized.SourceLanguage);
         Assert.Equal("vi", normalized.TargetLanguage);
         Assert.Equal("document", normalized.OcrMode);

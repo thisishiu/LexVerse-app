@@ -5,6 +5,7 @@ import type { AppRoute } from "./app/route-types";
 import { useDesktopApp } from "./app/useDesktopApp";
 import { StartupIntro } from "./app/StartupIntro";
 import { GuideProvider } from "./components/GuideProvider";
+import { ConsentPrompt } from "./components/ConsentPrompt";
 import "./styles.css";
 import { isTranslationError, translationErrorMessage } from "./translationErrors";
 import { subscriptionErrorMessage } from "./subscriptionErrors";
@@ -48,6 +49,8 @@ export function App() {
       .finally(() => setIntroActive(false));
   }, [app.bridge, app.setError]);
   const [route, setRoute] = useState<AppRoute>(routeFromHash);
+  // Asked once per app launch; the Settings toggle and translate-page notice remain available afterwards.
+  const [consentPromptDismissed, setConsentPromptDismissed] = useState(false);
   const Page = routes[route].component;
   const isVietnamese = app.snapshot?.settings.appLanguage === "vi";
   const t = (english: string, vietnamese: string) => isVietnamese ? vietnamese : english;
@@ -179,7 +182,17 @@ export function App() {
 
         </footer>
       </main>
-    </div></GuideProvider>
+    </div>
+    {app.snapshot && !introActive && !consentPromptDismissed && !app.snapshot.privacy.allowRemoteTextProcessing && (
+      <ConsentPrompt
+        vietnamese={isVietnamese}
+        saving={app.privacySaving}
+        onEnable={() => void app.updatePrivacy(true, app.snapshot?.privacy.allowLocalDiagnostics ?? true)}
+        onOpenSettings={() => { setConsentPromptDismissed(true); navigate("settings"); }}
+        onLater={() => setConsentPromptDismissed(true)}
+      />
+    )}
+    </GuideProvider>
     </>
   );
 }

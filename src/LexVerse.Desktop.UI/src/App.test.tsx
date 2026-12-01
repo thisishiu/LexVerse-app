@@ -79,6 +79,24 @@ describe("desktop application shell", () => {
   // Renders three full pages with many accessible-name queries (~4s); 5s default flakes under load.
   }, 15_000);
 
+  it("asks to enable external text processing on launch while it is off", async () => {
+    render(<App />);
+
+    const prompt = await screen.findByRole("dialog", { name: "Turn on translation?" });
+    expect(prompt).toHaveAttribute("open");
+    fireEvent.click(screen.getByRole("button", { name: "Later" }));
+    expect(screen.queryByRole("dialog", { name: "Turn on translation?" })).not.toBeInTheDocument();
+  });
+
+  it("opens Settings from the launch consent prompt", async () => {
+    render(<App />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Open Settings" }));
+    expect(screen.queryByRole("dialog", { name: "Turn on translation?" })).not.toBeInTheDocument();
+    expect(window.location.hash).toBe("#/settings");
+    expect(screen.getByRole("heading", { name: "Application settings", level: 1 })).toBeInTheDocument();
+  });
+
   it("opens a settings deep link without visiting the workspace first", () => {
     window.history.replaceState(null, "", "/#/settings");
     render(<App />);

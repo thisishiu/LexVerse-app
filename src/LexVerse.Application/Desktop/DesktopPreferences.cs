@@ -11,7 +11,7 @@ public sealed record DesktopPreferences
     private static readonly HashSet<string> SupportedModes =
         new(StringComparer.OrdinalIgnoreCase) { "fullscreen", "subtitle", "game-dialogue", "document", "comic" };
 
-    public string AppLanguage { get; init; } = "en";
+    public string AppLanguage { get; init; } = "vi";
 
     public string SourceLanguage { get; init; } = "auto";
 
@@ -74,7 +74,7 @@ public sealed record DesktopPreferences
 
     private DesktopPreferences NormalizeCore() => this with
     {
-        AppLanguage = string.Equals(AppLanguage, "vi", StringComparison.OrdinalIgnoreCase) ? "vi" : "en",
+        AppLanguage = string.Equals(AppLanguage, "en", StringComparison.OrdinalIgnoreCase) ? "en" : "vi",
         SourceLanguage = NormalizeLanguage(SourceLanguage, "auto", allowAuto: true),
         TargetLanguage = NormalizeLanguage(TargetLanguage, "vi", allowAuto: false),
         OcrMode = OcrMode is not null && SupportedModes.Contains(OcrMode)

@@ -425,10 +425,13 @@ public partial class MainWindow
         var current = _privacyPreferences.Current;
         if (payload.AllowRemoteTextProcessing && !current.AllowRemoteTextProcessing)
         {
+            var vietnamese = _desktopPreferences.Current.AppLanguage == "vi";
             var confirmation = MessageBox.Show(
                 this,
-                "LexVerse will send selected, typed, or OCR text to the configured translation provider. Operational metrics never include that text. Continue?",
-                "Allow external text processing",
+                vietnamese
+                    ? "LexVerse sẽ gửi văn bản được chọn, nhập hoặc nhận dạng OCR tới dịch vụ dịch đã cấu hình. Chỉ số vận hành không bao giờ chứa nội dung này. Tiếp tục?"
+                    : "LexVerse will send selected, typed, or OCR text to the configured translation provider. Operational metrics never include that text. Continue?",
+                vietnamese ? "Cho phép xử lý văn bản bên ngoài" : "Allow external text processing",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Information);
             if (confirmation != MessageBoxResult.Yes)
