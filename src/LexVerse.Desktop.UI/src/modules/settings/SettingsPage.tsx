@@ -15,7 +15,7 @@ import {
   SlidersHorizontal
 } from "lucide-react";
 import type { RouteProps } from "../../app/route-types";
-import type { DesktopSettings, DesktopShortcuts } from "../../types";
+import type { DesktopSettings, DesktopShortcuts, OverlayPalette } from "../../types";
 import { languages } from "../workspace/WorkspaceScreen";
 
 type SettingsTab = "general" | "translation" | "realtime" | "shortcuts";
@@ -36,6 +36,15 @@ const tabs = [
   ["shortcuts", Keyboard, "Shortcuts", "Phím tắt"]
 ] as const;
 
+const overlayPalettes: [OverlayPalette, string, string][] = [
+  ["dark", "Dark", "Tối"],
+  ["light", "Light", "Sáng"],
+  ["subtitle", "Subtitle", "Phụ đề"],
+  ["paper", "Paper", "Giấy"],
+  ["blue", "Blue", "Xanh"]
+];
+const darkOverlayPalettes = new Set<OverlayPalette>(["dark", "subtitle", "blue"]);
+
 const defaultSettings: DesktopSettings = {
   appLanguage: "en",
   sourceLanguage: "auto",
@@ -50,6 +59,7 @@ const defaultSettings: DesktopSettings = {
   overlayOpacityPercent: 85,
   overlayFontScalePercent: 100,
   useDarkOverlayBlocks: true,
+  overlayPalette: "dark",
   translationInstruction: "Translate naturally and clearly. Keep proper names, technical terms, HP/MP/EXP unchanged. Do not add explanations.",
   shortcuts: defaultShortcuts
 };
@@ -277,8 +287,15 @@ export function SettingsPage({ app, navigate }: RouteProps) {
                 <div className="palette-setting">
                   <span>{t("Overlay palette", "Bảng màu lớp phủ")} <GuideOption label={t("Overlay palette", "Bảng màu lớp phủ")} /></span>
                   <div className="segmented-control palette-segments" role="group" aria-label={t("Overlay palette", "Bảng màu lớp phủ")}>
-                    <button type="button" className={draft.useDarkOverlayBlocks ? "segment-active" : ""} onClick={() => update("useDarkOverlayBlocks", true)}><i className="palette-swatch swatch-dark" />{t("Dark", "Tối")}</button>
-                    <button type="button" className={!draft.useDarkOverlayBlocks ? "segment-active" : ""} onClick={() => update("useDarkOverlayBlocks", false)}><i className="palette-swatch swatch-light" />{t("Light", "Sáng")}</button>
+                    {overlayPalettes.map(([id, english, vietnamese]) => {
+                      const active = (draft.overlayPalette ?? (draft.useDarkOverlayBlocks ? "dark" : "light")) === id;
+                      return (
+                        <button type="button" key={id} className={active ? "segment-active" : ""} aria-pressed={active}
+                          onClick={() => setDraft((current) => current ? { ...current, overlayPalette: id, useDarkOverlayBlocks: darkOverlayPalettes.has(id) } : current)}>
+                          <i className={`palette-swatch swatch-${id}`} />{t(english, vietnamese)}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>

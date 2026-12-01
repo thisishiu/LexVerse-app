@@ -38,6 +38,16 @@ public sealed record DesktopPreferences
 
     public bool UseDarkOverlayBlocks { get; init; } = true;
 
+    /// <summary>
+    /// Overlay colour preset. Null in files saved before presets existed; Normalize then
+    /// derives it from <see cref="UseDarkOverlayBlocks"/>, which is kept in sync afterwards.
+    /// </summary>
+    public string? OverlayPalette { get; init; }
+
+    public static readonly IReadOnlyList<string> OverlayPalettes = ["dark", "light", "subtitle", "paper", "blue"];
+
+    public static bool IsDarkOverlayPalette(string palette) => palette is "dark" or "subtitle" or "blue";
+
     public string TranslationInstruction { get; init; } = DefaultTranslationInstruction;
 
     public string PopupShortcut { get; init; } = "F6";
@@ -50,7 +60,19 @@ public sealed record DesktopPreferences
 
     public string ResetShortcut { get; init; } = "Ctrl+Shift+Backspace";
 
-    public DesktopPreferences Normalize() => this with
+    public DesktopPreferences Normalize()
+    {
+        var palette = OverlayPalette?.Trim().ToLowerInvariant() is { } value && OverlayPalettes.Contains(value)
+            ? value
+            : UseDarkOverlayBlocks ? "dark" : "light";
+        return NormalizeCore() with
+        {
+            OverlayPalette = palette,
+            UseDarkOverlayBlocks = IsDarkOverlayPalette(palette)
+        };
+    }
+
+    private DesktopPreferences NormalizeCore() => this with
     {
         AppLanguage = string.Equals(AppLanguage, "vi", StringComparison.OrdinalIgnoreCase) ? "vi" : "en",
         SourceLanguage = NormalizeLanguage(SourceLanguage, "auto", allowAuto: true),

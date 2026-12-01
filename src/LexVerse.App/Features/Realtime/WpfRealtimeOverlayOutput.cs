@@ -34,6 +34,21 @@ public sealed class WpfRealtimeOverlayOutput : IRealtimeOutput, IDisposable
     private readonly Win32WindowTracker _tracker = new();
     private Window? _mainWindow;
     private bool? _originalMainWindowTopmost;
+    private bool _overlayHidden;
+    private readonly HashSet<string> _dismissedSources = new(StringComparer.Ordinal);
+
+    /// <summary>True while the user has temporarily hidden translations from the floating bar.</summary>
+    public bool IsOverlayHidden => _overlayHidden;
+
+    /// <summary>Temporarily hides or shows rendered translations without stopping capture.</summary>
+    public void SetOverlayHidden(bool hidden)
+    {
+        _dispatcher.VerifyAccess();
+        _overlayHidden = hidden;
+        if (_window is not null) _window.Opacity = OverlayOpacity;
+    }
+
+    private double OverlayOpacity => _overlayHidden ? 0 : _preferences.Current.OverlayOpacityPercent / 100d;
 
     internal void AttachMainWindow(Window window)
     {
@@ -125,6 +140,28 @@ public sealed class WpfRealtimeOverlayOutput : IRealtimeOutput, IDisposable
         }, cancellationToken);
     }
 
+    /// <summary>
+    /// User "clear overlay": hides the translations shown now and keeps them hidden while the
+    /// same source text stays on screen. The capture loop re-renders every frame, so a plain
+    /// clear would reappear within one scan interval. New text is still translated.
+    /// </summary>
+    public Task DismissCurrentAsync(CancellationToken cancellationToken = default) =>
+        RunOnUiAsync(() =>
+        {
+            if (_lastFrame is { } frame)
+                foreach (var item in frame.Items) _dismissedSources.Add(item.SourceText);
+            _itemCollection.Clear();
+        }, cancellationToken);
+
+    private OverlayRenderFrame WithoutDismissed(OverlayRenderFrame frame, bool isPartial)
+    {
+        if (_dismissedSources.Count == 0) return frame;
+        // Once dismissed text leaves the screen, forget it so it shows again if it returns.
+        if (!isPartial)
+            _dismissedSources.IntersectWith(frame.Items.Select(item => item.SourceText));
+        return frame with { Items = frame.Items.Where(item => !_dismissedSources.Contains(item.SourceText)).ToArray() };
+    }
+
     public Task ClearAsync(CancellationToken cancellationToken = default)
     {
         Interlocked.Increment(ref _generation);
@@ -161,15 +198,16 @@ public sealed class WpfRealtimeOverlayOutput : IRealtimeOutput, IDisposable
             frame.Trace.Geometry.DpiScaleX,
             frame.Trace.Geometry.DpiScaleY);
         _window.SetContentRotation(frame.RotationAngle);
-        _window.Opacity = _preferences.Current.OverlayOpacityPercent / 100d;
+        _window.Opacity = OverlayOpacity;
         if (!_window.IsVisible)
         {
             _window.Show();
         }
 
-        _itemCollection.Update(frame, isPartial, new OverlayRenderSettings(
+        _itemCollection.Update(WithoutDismissed(frame, isPartial), isPartial, new OverlayRenderSettings(
             VisualTreeHelper.GetDpi(_window).PixelsPerDip, _preferences.Current.OverlayFontScalePercent,
-            _preferences.Current.UseDarkOverlayBlocks, _preferences.Current.ShowOcrDebugBoxes),
+            _preferences.Current.UseDarkOverlayBlocks, _preferences.Current.ShowOcrDebugBoxes,
+            _preferences.Current.OverlayPalette ?? string.Empty),
             CreateTextItem, CreateDebugItem);
         UpdateWindowPlacement();
     }
@@ -236,7 +274,7 @@ public sealed class WpfRealtimeOverlayOutput : IRealtimeOutput, IDisposable
             VerticalPadding,
             VisualTreeHelper.GetDpi(window).PixelsPerDip);
 
-        var useDarkBlocks = _preferences.Current.UseDarkOverlayBlocks;
+        var (background, foreground) = PaletteColors(_preferences.Current);
         return new TextItem
         {
             Text = item.TranslatedText,
@@ -246,15 +284,27 @@ public sealed class WpfRealtimeOverlayOutput : IRealtimeOutput, IDisposable
             Height = layout.Height,
             MinHeight = layout.Height,
             FontSize = layout.FontSize,
-            Background = useDarkBlocks ? "#F018181B" : "#F5FFFFFF",
+            Background = background,
 
             // khung viền của box
             // BorderBrush = useDarkBlocks ? "#4DFFFFFF" : "#29000000",
             BorderBrush = "Transparent",
             
-            Foreground = useDarkBlocks ? "White" : "#111827"
+            Foreground = foreground
         };
     }
+
+    /// <summary>Block background and text colour for each overlay preset.</summary>
+    internal static (string Background, string Foreground) PaletteColors(DesktopPreferences preferences) =>
+        preferences.OverlayPalette switch
+        {
+            "light" => ("#F5FFFFFF", "#111827"),
+            "subtitle" => ("#E6000000", "#FFE45C"),
+            "paper" => ("#F5F6EEDC", "#3B2F1E"),
+            "blue" => ("#F01E3A5F", "White"),
+            "dark" => ("#F018181B", "White"),
+            _ => preferences.UseDarkOverlayBlocks ? ("#F018181B", "White") : ("#F5FFFFFF", "#111827")
+        };
 
     private TextItem CreateDebugItem(OverlayTextItem item)
     {
@@ -281,6 +331,8 @@ public sealed class WpfRealtimeOverlayOutput : IRealtimeOutput, IDisposable
     private void ClearOnUi()
     {
         _windowTimer.Stop();
+        _overlayHidden = false;
+        _dismissedSources.Clear();
         _lastFrame = null;
         _sessionId = Guid.Empty;
         _frameSequence = 0;

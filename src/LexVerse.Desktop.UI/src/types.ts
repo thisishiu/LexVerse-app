@@ -53,6 +53,8 @@ export interface OfferSnapshot {
   label: string;
 }
 
+export type OverlayPalette = "dark" | "light" | "subtitle" | "paper" | "blue";
+
 export interface DesktopShortcuts {
   popup: string;
   region: string;
@@ -75,6 +77,7 @@ export interface DesktopSettings {
   overlayOpacityPercent: number;
   overlayFontScalePercent: number;
   useDarkOverlayBlocks: boolean;
+  overlayPalette?: OverlayPalette;
   translationInstruction: string;
   shortcuts: DesktopShortcuts;
 }

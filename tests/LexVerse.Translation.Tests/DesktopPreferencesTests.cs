@@ -117,4 +117,19 @@ public sealed class DesktopPreferencesTests
         Assert.Equal(DesktopPreferences.DefaultTranslationInstruction, normalized.TranslationInstruction);
         Assert.Equal("F6", normalized.PopupShortcut);
     }
+
+    [Theory]
+    [InlineData(null, true, "dark", true)]
+    [InlineData(null, false, "light", false)]
+    [InlineData("SUBTITLE", false, "subtitle", true)]
+    [InlineData("paper", true, "paper", false)]
+    [InlineData("neon", false, "light", false)]
+    public void Normalize_DerivesOverlayPaletteAndKeepsDarkFlagInSync(
+        string? palette, bool dark, string expectedPalette, bool expectedDark)
+    {
+        var normalized = new DesktopPreferences { OverlayPalette = palette, UseDarkOverlayBlocks = dark }.Normalize();
+
+        Assert.Equal(expectedPalette, normalized.OverlayPalette);
+        Assert.Equal(expectedDark, normalized.UseDarkOverlayBlocks);
+    }
 }

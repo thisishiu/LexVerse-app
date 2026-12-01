@@ -320,7 +320,10 @@ public partial class MainWindow
                 return null;
 
             case "realtime.resetOverlay":
-                await _realtimeOutput.ClearAsync();
+                // While running, hide current translations until their text changes;
+                // otherwise the next scan would redraw them immediately.
+                if (IsRealtimeRunning) await _realtimeOutput.DismissCurrentAsync();
+                else await _realtimeOutput.ClearAsync();
                 _status = "Realtime overlay cleared.";
                 return null;
 
@@ -497,6 +500,11 @@ public partial class MainWindow
             OverlayOpacityPercent = payload.OverlayOpacityPercent ?? current.OverlayOpacityPercent,
             OverlayFontScalePercent = payload.OverlayFontScalePercent ?? current.OverlayFontScalePercent,
             UseDarkOverlayBlocks = payload.UseDarkOverlayBlocks ?? current.UseDarkOverlayBlocks,
+            // An older client that only flips dark/light still maps onto the matching preset.
+            OverlayPalette = payload.OverlayPalette ??
+                (payload.UseDarkOverlayBlocks is { } dark && dark != current.UseDarkOverlayBlocks
+                    ? (dark ? "dark" : "light")
+                    : current.OverlayPalette),
             TranslationInstruction = payload.TranslationInstruction ?? current.TranslationInstruction,
             PopupShortcut = shortcuts?.Popup ?? current.PopupShortcut,
             RegionShortcut = shortcuts?.Region ?? current.RegionShortcut,
@@ -590,6 +598,7 @@ public partial class MainWindow
                 overlayOpacityPercent = preferences.OverlayOpacityPercent,
                 overlayFontScalePercent = preferences.OverlayFontScalePercent,
                 useDarkOverlayBlocks = preferences.UseDarkOverlayBlocks,
+                overlayPalette = preferences.OverlayPalette,
                 translationInstruction = preferences.TranslationInstruction,
                 shortcuts = new
                 {
@@ -657,6 +666,7 @@ public partial class MainWindow
 
     private void PublishDesktopSnapshot()
     {
+        UpdateFloatingBar();
         if (!_desktopUiReady || WebUi.CoreWebView2 is null || _desktopSnapshotTimer is null)
         {
             return;
@@ -739,6 +749,7 @@ public partial class MainWindow
         int? OverlayOpacityPercent = null,
         int? OverlayFontScalePercent = null,
         bool? UseDarkOverlayBlocks = null,
+        string? OverlayPalette = null,
         string? TranslationInstruction = null,
         ShortcutPayload? Shortcuts = null);
 

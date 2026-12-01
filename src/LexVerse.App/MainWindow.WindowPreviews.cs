@@ -18,6 +18,7 @@ public partial class MainWindow
         _windowPreviewCancellation?.Dispose();
         _windowPreviewCancellation = null;
         _windowPreviewSessionId = null;
+        WindowPreviewCapture.ResetFallbackCache();
     }
 
     // Preview commands bypass the translation command gate, so cancellation is immediate.

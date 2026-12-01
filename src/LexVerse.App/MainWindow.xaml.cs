@@ -684,6 +684,7 @@ public partial class MainWindow : Window
         }
 
         _cleanupStarted = true;
+        CloseFloatingBar();
         _popupCancellation?.Cancel();
         _popupSelector?.Close();
         _popupWindow?.Close();

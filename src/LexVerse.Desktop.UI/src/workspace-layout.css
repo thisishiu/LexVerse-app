@@ -1,17 +1,56 @@
+/* Workspace: shared toolbar → live translation (primary) → text tools. */
 .workspace-page .workspace-grid { display: flex; flex-direction: column; gap: 20px; }
-.workspace-page .workspace-side { display: flex; flex-direction: column; gap: 20px; }
-.workspace-page .translator-panel { width: 100%; min-width: 0; }
-.workspace-ocr-toolbar { display: flex; align-items: center; gap: 10px; padding: 14px 20px; margin-bottom: 20px; }
-.workspace-ocr-toolbar > label { font-weight: 600; }
-.workspace-ocr-toolbar select { margin-left: auto; min-width: 180px; }
 .action-with-help { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .action-with-help > .button { flex: 1; }
-.workspace-page .live-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.workspace-page .language-toolbar { grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); }
 .language-field { min-width: 0; }
-.language-field > span { display: flex; align-items: center; gap: 4px; margin-bottom: 5px; color: var(--text-muted); font-size: 11px; font-weight: 600; }
-.live-actions .action-with-help { flex: 1 1 auto; }
-.live-actions .action-with-help:last-child { flex: 0 0 auto; }
+.language-field > span, .language-field-label { display: flex; align-items: center; gap: 4px; margin-bottom: 5px; color: var(--text-muted); font-size: 14px; font-weight: 600; }
+
+/* Shared toolbar: languages + OCR mode in one row. */
+.workspace-toolbar { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 16px 24px; padding: 16px 24px; margin-bottom: 20px; }
+.workspace-page .workspace-toolbar .language-toolbar { flex: 1 1 420px; min-width: 0; padding: 0; border: 0; background: transparent; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); }
+.workspace-toolbar .language-toolbar .action-with-help { justify-content: center; }
+.workspace-ocr-toolbar { flex: 0 1 240px; min-width: 180px; display: flex; flex-direction: column; }
+.workspace-ocr-toolbar select { width: 100%; height: 36px; padding: 0 32px 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-small); background: var(--surface); color: var(--text); font-size: 12px; }
+
+/* Live panel: stop button lives in the header, always in the same place. */
+.workspace-page .live-panel .panel-heading { gap: 12px; }
+.live-panel .panel-heading .status-badge { margin-left: auto; }
+.live-stop-group { flex: 0 0 auto; }
+.workspace-page .live-stop-button { min-height: 36px; gap: 7px; color: var(--danger); }
+.workspace-page .live-stop-button:not(:disabled) { border-color: var(--danger); background: var(--danger-soft); }
+.workspace-page .live-stop-button:not(:disabled):hover { background: var(--danger); color: #fff; }
+.live-panel-running { border-color: color-mix(in srgb, var(--success) 45%, var(--border)); }
+
+/* Capture choices as three equal tiles. */
+.workspace-page .live-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 20px 24px; }
+.live-tiles .live-tile { display: flex; min-width: 0; }
+.live-tile-button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-medium); background: var(--surface); color: var(--text); text-align: left; font: inherit; cursor: pointer; transition: border-color var(--motion-fast), background var(--motion-fast), box-shadow var(--motion-fast); }
+.live-tile-button:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-muted); box-shadow: var(--shadow-panel); }
+.live-tile-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.live-tile-button:disabled { cursor: not-allowed; opacity: 0.55; }
+.live-tile-primary { border-color: var(--accent); }
+.live-tile-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.live-tile-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-small); background: var(--surface-strong); color: var(--accent); }
+.live-tile-primary .live-tile-icon { background: var(--accent); color: #fff; }
+.live-tile-top kbd { font-size: 12px; }
+.live-tile-title { font-size: 15px; font-weight: 650; }
+.live-tile-hint { color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+
+.live-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 0 24px 8px; font-size: 14px; color: var(--text-muted); }
+.live-footer .overlay-action { padding: 0; }
+.live-footer .overlay-action .button { gap: 6px; }
+.live-footer p { margin: 0; overflow-wrap: anywhere; }
+.live-selected-window strong { color: var(--text); }
+.live-floating-hint { flex-basis: 100%; }
+
+/* Text tools: translator takes the width, selected-text shortcut sits beside it. */
+.workspace-lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); align-items: start; gap: 20px; }
+.workspace-lower .popup-panel { order: 2; }
+.workspace-lower .translator-panel { order: 1; width: 100%; min-width: 0; min-height: 460px; }
+.workspace-lower .shortcut-row { flex-direction: column; align-items: stretch; }
+.workspace-lower .shortcut-row strong { white-space: normal; font-size: 13px; line-height: 1.5; }
+.workspace-lower .shortcut-row > .shortcut-controls { justify-content: space-between; }
+.translator-hint { color: var(--text-subtle); font-size: 13px; }
 .heading-with-help { display: flex; align-items: center; gap: 6px; }
 .panel-heading h3, .pane-label { display: inline-flex; align-items: center; gap: 6px; }
 .help-popover { position: fixed; z-index: 10000; display: block; width: 310px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 10px; color: var(--text); background: var(--surface); box-shadow: 0 8px 28px #24242824; font-size: 12px; font-weight: 400; line-height: 1.7; white-space: pre-line; }
@@ -39,7 +78,19 @@
 .window-preview-grid .window-choice small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .window-preview-grid > p { grid-column: 1 / -1; }
 @media (max-width: 800px) {
-  .workspace-ocr-toolbar { flex-wrap: wrap; }
-  .workspace-ocr-toolbar select { flex: 1; min-width: 140px; }
+  .workspace-ocr-toolbar { flex: 1 1 100%; }
+  .workspace-page .live-tiles { grid-template-columns: minmax(0, 1fr); }
+  .workspace-lower { grid-template-columns: minmax(0, 1fr); }
+  .workspace-lower .popup-panel { order: 0; }
   .workspace-page .translation-editors { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Overlay palette presets (match WpfRealtimeOverlayOutput.PaletteColors). */
+.swatch-subtitle { background: linear-gradient(135deg, #000 50%, #ffe45c 50%); }
+.swatch-paper { background: #f6eedc; }
+.swatch-blue { background: #1e3a5f; }
+.palette-segments { flex-wrap: wrap; }
+
+/* Guide button inside the window picker: bottom-left of the dialog, clear of Refresh/Cancel/Start. */
+.window-picker-dialog .guide-tools { position: absolute; left: 24px; right: auto; bottom: 24px; }
+.window-picker-dialog footer { min-height: 48px; padding-left: 64px; }

@@ -5,7 +5,7 @@ using LexVerse.Overlay.Models;
 
 namespace LexVerse.Overlay;
 
-public sealed record OverlayRenderSettings(double PixelsPerDip, int FontScale, bool Dark, bool Debug);
+public sealed record OverlayRenderSettings(double PixelsPerDip, int FontScale, bool Dark, bool Debug, string Palette = "");
 
 /// <summary>Reconciles persistent WPF items without rebuilding unchanged text or disturbing visual order.</summary>
 public sealed class OverlayItemCollection(ObservableCollection<TextItem> items)

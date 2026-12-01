@@ -1,0 +1,249 @@
+<Window x:Class="LexVerse.App.RealtimeFloatingBar"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" SizeToContent="WidthAndHeight"
+        FontFamily="pack://application:,,,/LexVerse.App;component/Fonts/#Be Vietnam Pro"
+        TextOptions.TextFormattingMode="Display"
+        Title="LexVerse">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#F21C1C21"/>
+        <SolidColorBrush x:Key="RaisedBrush" Color="#26262C"/>
+        <SolidColorBrush x:Key="HoverBrush" Color="#33333A"/>
+        <SolidColorBrush x:Key="PressedBrush" Color="#3D3D45"/>
+        <SolidColorBrush x:Key="LineBrush" Color="#3A3A42"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#F4F4F5"/>
+        <SolidColorBrush x:Key="MutedTextBrush" Color="#A1A1AA"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#F4F4F5"/>
+        <SolidColorBrush x:Key="DangerBrush" Color="#E5484D"/>
+        <SolidColorBrush x:Key="DangerHoverBrush" Color="#CE3B40"/>
+        <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+        <Style x:Key="BarButton" TargetType="Button">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Margin" Value="1,0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="ToolTipService.InitialShowDelay" Value="350"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="9">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{StaticResource HoverBrush}"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{StaticResource PressedBrush}"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Toggle look for buttons that open/close something (style panel, hidden overlay). -->
+        <Style x:Key="ToggleBarButton" TargetType="Button" BasedOn="{StaticResource BarButton}">
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="on">
+                    <Setter Property="Background" Value="{StaticResource PressedBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="StopButton" TargetType="Button" BasedOn="{StaticResource BarButton}">
+            <Setter Property="Width" Value="Auto"/>
+            <Setter Property="Padding" Value="12,0,14,0"/>
+            <Setter Property="Margin" Value="4,0,0,0"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="{StaticResource DangerBrush}"/>
+            <Setter Property="FontFamily" Value="pack://application:,,,/LexVerse.App;component/Fonts/#Be Vietnam Pro"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{StaticResource DangerHoverBrush}"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Slim slider: 4px track, filled part in accent, 14px round thumb. -->
+        <Style x:Key="SliderRepeat" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="Transparent">
+                            <Border Height="4" CornerRadius="2" Background="{TemplateBinding Background}" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SliderThumb" TargetType="Thumb">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Grid Width="18" Height="18" Background="Transparent">
+                            <Ellipse x:Name="Knob" Width="14" Height="14" Fill="White" Stroke="#1C1C21" StrokeThickness="2"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Knob" Property="Width" Value="16"/><Setter TargetName="Knob" Property="Height" Value="16"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="BarSlider" TargetType="Slider">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="IsMoveToPointEnabled" Value="True"/>
+            <Setter Property="IsSnapToTickEnabled" Value="True"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Style="{StaticResource SliderRepeat}" Background="{StaticResource AccentBrush}" Command="Slider.DecreaseLarge"/>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Style="{StaticResource SliderRepeat}" Background="{StaticResource LineBrush}" Command="Slider.IncreaseLarge"/>
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Style="{StaticResource SliderThumb}"/>
+                            </Track.Thumb>
+                        </Track>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
+        </Style>
+        <Style x:Key="FieldValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+        </Style>
+    </Window.Resources>
+
+    <!-- Margin leaves room for the drop shadow inside the transparent window. -->
+    <Border Margin="12" Background="{StaticResource SurfaceBrush}" BorderBrush="#4A4A52" BorderThickness="1" CornerRadius="14" Padding="6">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.35" Color="#000000"/>
+        </Border.Effect>
+        <StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <!-- Drag handle + status -->
+                <Border x:Name="DragHandle" Background="Transparent" Cursor="SizeAll" Padding="6,0,12,0"
+                        MouseLeftButtonDown="DragHandle_MouseLeftButtonDown">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <UniformGrid Columns="2" Rows="3" Width="8" Height="13" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <Ellipse Width="3" Height="3" Fill="{StaticResource MutedTextBrush}"/>
+                            <Ellipse Width="3" Height="3" Fill="{StaticResource MutedTextBrush}"/>
+                            <Ellipse Width="3" Height="3" Fill="{StaticResource MutedTextBrush}"/>
+                            <Ellipse Width="3" Height="3" Fill="{StaticResource MutedTextBrush}"/>
+                            <Ellipse Width="3" Height="3" Fill="{StaticResource MutedTextBrush}"/>
+                            <Ellipse Width="3" Height="3" Fill="{StaticResource MutedTextBrush}"/>
+                        </UniformGrid>
+                        <Grid Width="10" Height="10" VerticalAlignment="Center" Margin="0,0,10,0">
+                            <Ellipse x:Name="StatusHalo" Fill="#1F9D55" Opacity="0.3"/>
+                            <Ellipse x:Name="StatusDot" Width="6" Height="6" Fill="#3DD68C"/>
+                        </Grid>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="StatusText" Text="Đang dịch" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                            <TextBlock x:Name="DetailText" Text="" FontSize="11" Foreground="{StaticResource MutedTextBrush}"
+                                       MaxWidth="160" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Rectangle Width="1" Margin="4,8" Fill="{StaticResource LineBrush}"/>
+
+                <!-- Overlay actions -->
+                <Button x:Name="ReselectButton" Style="{StaticResource BarButton}" Content="&#xE7A8;" Click="Reselect_Click"/>
+                <Button x:Name="ToggleOverlayButton" Style="{StaticResource ToggleBarButton}" Content="&#xED1A;" Click="ToggleOverlay_Click"/>
+                <Button x:Name="ClearButton" Style="{StaticResource BarButton}" Content="&#xE75C;" Click="Clear_Click"/>
+                <Button x:Name="StyleButton" Style="{StaticResource ToggleBarButton}" Content="&#xE790;" Click="Style_Click"/>
+
+                <Rectangle Width="1" Margin="4,8" Fill="{StaticResource LineBrush}"/>
+
+                <Button x:Name="OpenAppButton" Style="{StaticResource BarButton}" Content="&#xE8A7;" Click="OpenApp_Click"/>
+                <Button x:Name="StopButton" Style="{StaticResource StopButton}" Click="Stop_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Rectangle Width="9" Height="9" RadiusX="2" RadiusY="2" Fill="White" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <TextBlock x:Name="StopText" Text="Dừng" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <!-- Overlay style panel. Lives inside this window so it is excluded from capture too. -->
+            <Border x:Name="StylePanel" Visibility="Collapsed" Margin="0,6,0,0" Padding="14,12,14,14"
+                    Background="{StaticResource RaisedBrush}" CornerRadius="10">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock x:Name="OpacityLabel" Text="Độ đậm lớp phủ" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock x:Name="OpacityValue" Text="85%" Style="{StaticResource FieldValue}"/>
+                    </Grid>
+                    <Slider x:Name="OpacitySlider" Style="{StaticResource BarSlider}" Minimum="40" Maximum="100"
+                            SmallChange="1" LargeChange="10" TickFrequency="1" Margin="0,4,0,0"
+                            ValueChanged="StyleSlider_ValueChanged"/>
+
+                    <Grid Margin="0,12,0,0">
+                        <TextBlock x:Name="FontScaleLabel" Text="Cỡ chữ" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock x:Name="FontScaleValue" Text="100%" Style="{StaticResource FieldValue}"/>
+                    </Grid>
+                    <Slider x:Name="FontScaleSlider" Style="{StaticResource BarSlider}" Minimum="60" Maximum="180"
+                            SmallChange="5" LargeChange="20" TickFrequency="5" Margin="0,4,0,0"
+                            ValueChanged="StyleSlider_ValueChanged"/>
+
+                    <TextBlock x:Name="PaletteLabel" Text="Màu bản dịch" Style="{StaticResource FieldLabel}" Margin="0,14,0,8"/>
+                    <ItemsControl x:Name="PaletteList">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Tag="{Binding Id}" Click="Palette_Click" Focusable="False" Cursor="Hand" Margin="0,0,6,0"
+                                        ToolTip="{Binding Label}" AutomationProperties.Name="{Binding Label}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <StackPanel>
+                                                <Border Height="30" CornerRadius="7" BorderThickness="2" BorderBrush="{Binding Ring}" Padding="1">
+                                                    <Border CornerRadius="5" Background="{Binding Background}">
+                                                        <TextBlock Text="Aa" FontSize="12" FontWeight="SemiBold" Foreground="{Binding Foreground}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                </Border>
+                                                <TextBlock Text="{Binding Label}" FontSize="10" Margin="0,4,0,0" HorizontalAlignment="Center"
+                                                           Foreground="{StaticResource MutedTextBrush}" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Border>
+</Window>
