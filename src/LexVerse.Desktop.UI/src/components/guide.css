@@ -2,8 +2,8 @@
 .guide-scope { display: contents; }
 .guide-tools { position: fixed; right: 24px; bottom: 38px; z-index: 302; display: flex; align-items: center; gap: 10px; }
 .guide-tools > span { background: #eff8ed; color: #234b36; padding: 8px 14px; border-radius: 30px; font-size: 12px; }
-.guide-toggle { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #c5d7c7; background: #fffdf7; color: #287452; display: grid; place-items: center; box-shadow: 0 4px 18px #102a2030; cursor: pointer; }
-.guide-toggle[aria-pressed=true] { background: #287452; color: white; }
+.guide-toggle { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--accent-strong-soft); background: var(--surface); color: var(--accent); display: grid; place-items: center; box-shadow: 0 4px 18px #102a2030; cursor: pointer; }
+.guide-toggle[aria-pressed=true] { background: var(--accent); color: white; }
 .guide-overlay { position: fixed; inset: 0; z-index: 300; pointer-events: none; }
 .guide-shade { position: absolute; inset: 0; pointer-events: none; }
 .guide-highlight { position: fixed; border: 2px solid #b7edbf; border-radius: 10px; box-shadow: 0 0 0 3px #f1ffe525; pointer-events: none; }

@@ -30,7 +30,7 @@
 .live-tile-button:disabled { cursor: not-allowed; opacity: 0.55; }
 .live-tile-primary { border-color: var(--accent); }
 .live-tile-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-.live-tile-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-small); background: var(--surface-strong); color: var(--accent); }
+.live-tile-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-small); background: var(--accent-soft); color: var(--accent); }
 .live-tile-primary .live-tile-icon { background: var(--accent); color: #fff; }
 .live-tile-top kbd { font-size: 12px; }
 .live-tile-title { font-size: 15px; font-weight: 650; }

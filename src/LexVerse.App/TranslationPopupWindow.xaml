@@ -7,16 +7,16 @@
         FontFamily="pack://application:,,,/LexVerse.App;component/Fonts/#Be Vietnam Pro" Loaded="Window_Loaded">
 
     <Window.Resources>
-        <SolidColorBrush x:Key="TextBrush" Color="#242428"/>
-        <SolidColorBrush x:Key="MutedTextBrush" Color="#64646E"/>
-        <SolidColorBrush x:Key="BorderBrush" Color="#E4E4E7"/>
-        <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#FAFAFA"/>
-        <SolidColorBrush x:Key="AccentBrush" Color="#29292E"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#1B2433"/>
+        <SolidColorBrush x:Key="MutedTextBrush" Color="#5A6475"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#E1E7EF"/>
+        <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#F8FAFD"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#1769DC"/>
         <SolidColorBrush x:Key="DangerBrush" Color="#C93C37"/>
         <Style x:Key="PopupButton" TargetType="Button">
             <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="Foreground" Value="#242428"/>
-            <Setter Property="BorderBrush" Value="#E4E4E7"/>
+            <Setter Property="Foreground" Value="#1B2433"/>
+            <Setter Property="BorderBrush" Value="#E1E7EF"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -26,8 +26,8 @@
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#EDEDF0"/></Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="#29292E"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#E8F1FD"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="#1769DC"/></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>

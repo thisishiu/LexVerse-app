@@ -174,7 +174,7 @@ input:disabled {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--text);
+  background: var(--accent);
   color: #ffffff;
   font-size: 13px;
   font-weight: 700;
