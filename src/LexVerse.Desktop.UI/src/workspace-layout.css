@@ -34,14 +34,12 @@
 .live-tile-primary .live-tile-icon { background: var(--accent); color: #fff; }
 .live-tile-top kbd { font-size: 12px; }
 .live-tile-title { font-size: 15px; font-weight: 650; }
-.live-tile-hint { color: var(--text-muted); font-size: 13px; line-height: 1.5; }
 
 .live-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 0 24px 8px; font-size: 14px; color: var(--text-muted); }
 .live-footer .overlay-action { padding: 0; }
 .live-footer .overlay-action .button { gap: 6px; }
 .live-footer p { margin: 0; overflow-wrap: anywhere; }
 .live-selected-window strong { color: var(--text); }
-.live-floating-hint { flex-basis: 100%; }
 
 /* Text tools: translator takes the width, selected-text shortcut sits beside it. */
 .workspace-lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); align-items: start; gap: 20px; }

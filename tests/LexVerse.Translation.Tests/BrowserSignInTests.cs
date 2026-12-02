@@ -103,6 +103,26 @@ public sealed class BrowserSignInTests
         Assert.Equal(1, accounts.Calls);
     }
 
+    [Fact]
+    public async Task CancelledSignInRestoresSignedOutStatus()
+    {
+        var accounts = new Accounts { Pending = new(TaskCreationOptions.RunContinuationsAsynchronously) };
+        using var coordinator = new CommerceCoordinator(accounts, new BrokenCatalog(), new Backend(), new BrokenLauncher(), new Access());
+        await coordinator.InitializeAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(CommerceStatus.SignedOut, coordinator.State.Status);
+        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        coordinator.StateChanged += (_, _) =>
+        {
+            if (coordinator.Authentication.Status == "error") finished.TrySetResult();
+        };
+
+        coordinator.BeginSignIn();
+        coordinator.CancelSignIn();
+        await finished.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.Equal(CommerceStatus.SignedOut, coordinator.State.Status);
+    }
+
     [Theory]
     [InlineData("slow_down")]
     [InlineData("network")]

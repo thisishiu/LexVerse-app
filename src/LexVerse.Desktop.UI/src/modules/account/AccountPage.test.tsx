@@ -105,7 +105,6 @@ it.each([true, false])("opens web plans independently of account and catalog (%s
   render(<AccountPage app={app} navigate={vi.fn()} />);
   const button = screen.getByRole("button", { name: "View more plan" });
   expect(button).toBeEnabled();
-  expect(button).toHaveAttribute("aria-describedby", "plans-web-hint");
   button.focus();
   expect(button).toHaveFocus();
   fireEvent.click(button);
@@ -140,5 +139,4 @@ it("disables missing URL and busy states with Vietnamese guidance", async () => 
   snapshot.commerce.plansAvailable = true;
   rerender(<AccountPage app={{ ...app, busy: "Working" }} navigate={vi.fn()} />);
   expect(button).toBeDisabled();
-  expect(screen.getByText("Sau khi thanh toán trên web, quay lại đây để đồng bộ.")).toBeInTheDocument();
 });

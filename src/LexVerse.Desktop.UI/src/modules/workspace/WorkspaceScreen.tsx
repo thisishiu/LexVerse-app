@@ -174,7 +174,6 @@ export function WorkspacePage({ app, navigate }: RouteProps) {
             >
               <span className="live-tile-top"><span className="live-tile-icon"><ScanLine size={20} /></span>{shortcuts?.region && <kbd>{shortcuts.region}</kbd>}</span>
               <span className="live-tile-title">{t("Region", "Theo vùng")}</span>
-              <span className="live-tile-hint">{t("Drag a box around dialogue or subtitles.", "Kéo khung quanh hộp thoại hoặc phụ đề.")}</span>
             </button><GuideOption label={t("Region", "Vùng")} /></span>
 
             <span className="action-with-help live-tile"><button
@@ -186,7 +185,6 @@ export function WorkspacePage({ app, navigate }: RouteProps) {
             >
               <span className="live-tile-top"><span className="live-tile-icon"><MonitorUp size={20} /></span></span>
               <span className="live-tile-title">{t("Translate app", "Theo app")}</span>
-              <span className="live-tile-hint">{t("Follow one game or reader window, even when it moves.", "Bám theo một cửa sổ game hoặc trình đọc, kể cả khi di chuyển.")}</span>
             </button><GuideOption label={t("Translate app", "Dịch theo app")} /></span>
 
             <span className="action-with-help live-tile"><button
@@ -198,7 +196,6 @@ export function WorkspacePage({ app, navigate }: RouteProps) {
             >
               <span className="live-tile-top"><span className="live-tile-icon"><Maximize2 size={19} /></span>{shortcuts?.fullScreen && <kbd>{shortcuts.fullScreen}</kbd>}</span>
               <span className="live-tile-title">{t("Full screen", "Toàn màn hình")}</span>
-              <span className="live-tile-hint">{t("Scan the whole screen. Good for web pages and documents.", "Quét cả màn hình. Hợp với trang web, tài liệu.")}</span>
             </button><GuideOption label={t("Full screen", "Toàn màn hình")} /></span>
           </div>
 
@@ -214,7 +211,6 @@ export function WorkspacePage({ app, navigate }: RouteProps) {
               <Eraser size={15} /> {t("Clear overlay", "Xóa lớp phủ")}
             </button><GuideOption label={t("Clear overlay", "Xóa lớp phủ")} /></span>
             {snapshot?.realtime.selectedWindowName && <p className="live-selected-window">{t("Selected window: ", "Cửa sổ đang dịch: ")}<strong>{snapshot.realtime.selectedWindowName}</strong></p>}
-            {realtimeRunning && <p className="live-floating-hint">{t("Use the floating bar to hide, clear or stop without leaving your app.", "Dùng thanh nổi trên màn hình để ẩn, xóa hoặc dừng mà không cần quay lại đây.")}</p>}
           </div>
 
           <details className="realtime-more">
@@ -270,7 +266,7 @@ export function WorkspacePage({ app, navigate }: RouteProps) {
                   <div className="heading-with-help"><h3>{t("Text translator", "Dịch văn bản")}</h3><GuideOption label={t("Text translator", "Dịch văn bản")} /></div>
                 </div>
               </div>
-              <span className="character-count">{quickText.length.toLocaleString()} / 32,000</span>
+              <span className="character-count">{quickText.length.toLocaleString(isVietnamese ? "vi-VN" : "en-US")} / {(32_000).toLocaleString(isVietnamese ? "vi-VN" : "en-US")}</span>
             </header>
 
             <div className="translation-editors">

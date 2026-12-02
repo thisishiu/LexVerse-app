@@ -12,11 +12,14 @@ type Props = {
 /** Startup prompt shown while external text processing is off; the native host still asks for the final confirmation. */
 export function ConsentPrompt({ vietnamese, saving, onEnable, onOpenSettings, onLater }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const primary = useRef<HTMLButtonElement>(null);
   const t = (en: string, vi: string) => vietnamese ? vi : en;
 
   useEffect(() => {
     const element = dialog.current;
     element?.showModal();
+    // showModal focuses the first button; the primary action should start focused.
+    primary.current?.focus();
     return () => element?.close();
   }, []);
 
@@ -36,7 +39,7 @@ export function ConsentPrompt({ vietnamese, saving, onEnable, onOpenSettings, on
     <footer className="button-row">
       <button type="button" className="button button-quiet" disabled={saving} onClick={onLater}>{t("Later", "Để sau")}</button>
       <button type="button" className="button button-secondary" disabled={saving} onClick={onOpenSettings}>{t("Open Settings", "Mở Cài đặt")}</button>
-      <button type="button" className="button button-primary" autoFocus disabled={saving} onClick={onEnable}>
+      <button ref={primary} type="button" className="button button-primary" disabled={saving} onClick={onEnable}>
         {saving ? t("Waiting for confirmation…", "Đang chờ xác nhận…") : t("Turn on", "Bật ngay")}
       </button>
     </footer>

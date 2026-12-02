@@ -209,8 +209,6 @@ export function SettingsPage({ app, navigate }: RouteProps) {
                 />
                 <ToggleRow
                   label={t("Local performance diagnostics", "Chẩn đoán hiệu năng cục bộ")}
-                  inlineDetail
-                  detail={t("Content-free timing metrics", "Chỉ số thời gian không chứa nội dung")}
                   checked={snapshot?.privacy.allowLocalDiagnostics ?? true}
                   disabled={privacySaving || !snapshot}
                   onChange={(checked) => updatePrivacy(snapshot?.privacy.allowRemoteTextProcessing ?? false, checked)}
@@ -222,8 +220,6 @@ export function SettingsPage({ app, navigate }: RouteProps) {
               </div>
 
               <div className="settings-meta-row">
-                <span>{snapshot?.moduleCount ?? 0} {t("native modules", "mô-đun native")}</span>
-                <span>{t("OCR on device", "OCR trên thiết bị")}</span>
                 <span className="action-with-help"><button type="button" className="button button-quiet" onClick={() => void run(t("Opening help", "Đang mở trợ giúp"), () => bridge.command("external.openHelp"))}>
                   <CircleHelp size={16} /> {t("Help and source", "Trợ giúp và mã nguồn")}
                 </button><GuideOption label={t("Help and source", "Trợ giúp và mã nguồn")} /></span>
@@ -301,7 +297,7 @@ export function SettingsPage({ app, navigate }: RouteProps) {
               </div>
 
               <div className="settings-form-section">
-                <ToggleRow label={t("Show OCR debug boxes", "Hiện khung debug OCR")} detail={t("Source block geometry", "Khung vị trí văn bản nguồn")} checked={draft.showOcrDebugBoxes} onChange={(checked) => update("showOcrDebugBoxes", checked)} />
+                <ToggleRow label={t("Show OCR debug boxes", "Hiện khung debug OCR")} checked={draft.showOcrDebugBoxes} onChange={(checked) => update("showOcrDebugBoxes", checked)} />
               </div>
             </div>
           )}

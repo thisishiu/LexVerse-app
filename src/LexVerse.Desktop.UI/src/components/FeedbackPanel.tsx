@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
-import { CheckCircle2, MessageSquareHeart, Send, ShieldCheck, Star } from "lucide-react";
+import { CheckCircle2, MessageSquareHeart, Send, Star } from "lucide-react";
 import type { DesktopBridge } from "../bridge";
 import { feedbackErrorMessage } from "../feedbackErrors";
 
@@ -66,7 +66,6 @@ export function FeedbackPanel({ bridge, signedIn, isVietnamese }: FeedbackPanelP
           <div className="panel-icon panel-icon-blue"><MessageSquareHeart size={19} /></div>
           <div>
             <h3 id="feedback-title">{t("Feedback & rating", "Góp ý & đánh giá")}</h3>
-            <p className="feedback-subtitle">{t("Tell us what works and what does not. We read every message.", "Cho chúng tôi biết điều gì tốt và điều gì chưa. Mọi góp ý đều được đọc.")}</p>
           </div>
         </div>
       </header>
@@ -110,7 +109,7 @@ export function FeedbackPanel({ bridge, signedIn, isVietnamese }: FeedbackPanelP
             <label className="feedback-field feedback-message">
               <span className="feedback-message-head">
                 <span>{t("Message", "Nội dung")}</span>
-                <small>{message.length.toLocaleString()}/{MAX_LENGTH.toLocaleString()}</small>
+                <small>{message.length.toLocaleString(isVietnamese ? "vi-VN" : "en-US")}/{MAX_LENGTH.toLocaleString(isVietnamese ? "vi-VN" : "en-US")}</small>
               </span>
               <textarea
                 value={message}
@@ -124,7 +123,6 @@ export function FeedbackPanel({ bridge, signedIn, isVietnamese }: FeedbackPanelP
             {sent && <p className="feedback-sent" role="status"><CheckCircle2 size={16} aria-hidden="true" /> {t("Thank you! Your feedback was sent.", "Cảm ơn bạn! Góp ý đã được gửi.")}</p>}
           </div>
           <footer className="feedback-footer">
-            <p className="feedback-note"><ShieldCheck size={14} aria-hidden="true" /> {t("Only your message, rating and app version are sent. No translated text or screenshots.", "Chỉ gửi nội dung, điểm và phiên bản app. Không gửi văn bản đã dịch hay ảnh chụp màn hình.")}</p>
             <button type="submit" className="button button-primary" disabled={sending}>
               <Send size={15} /> {sending ? t("Sending…", "Đang gửi…") : t("Send feedback", "Gửi góp ý")}
             </button>

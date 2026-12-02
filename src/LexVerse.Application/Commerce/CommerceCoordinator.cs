@@ -280,6 +280,7 @@ public sealed class CommerceCoordinator : IDisposable
             _lifetime.Token);
         cancellationToken = lifetime.Token;
         await _gate.WaitAsync(cancellationToken);
+        var previousStatus = State.Status;
         try
         {
             SetState(State with { Status = CommerceStatus.Loading });
@@ -287,6 +288,9 @@ public sealed class CommerceCoordinator : IDisposable
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            // A cancelled operation (e.g. the user cancels browser sign-in) must not leave the UI loading.
+            if (State.Status == CommerceStatus.Loading && !_lifetime.IsCancellationRequested)
+                SetState(State with { Status = previousStatus });
             throw;
         }
         catch

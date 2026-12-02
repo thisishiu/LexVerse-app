@@ -54,6 +54,17 @@ export function AccountPage({ app }: RouteProps) {
     } finally { setManualSync(false); }
   }
   const date = (value: string) => new Date(value).toLocaleString(isVietnamese ? "vi-VN" : "en-US");
+  const statusLabels: Record<string, [string, string]> = {
+    "FREE MODE": ["Free mode", "Chế độ miễn phí"],
+    "SIGNED OUT": ["Signed out", "Chưa đăng nhập"],
+    "SIGNED IN": ["Signed in", "Đã đăng nhập"],
+    CHECKOUT: ["Waiting for payment", "Đang chờ thanh toán"],
+    RETRY: ["Could not sync", "Chưa đồng bộ được"],
+    LOADING: ["Loading", "Đang tải"]
+  };
+  const statusLabel = commerce?.status
+    ? statusLabels[commerce.status.toUpperCase()]?.[isVietnamese ? 1 : 0] ?? commerce.status
+    : t("Loading", "Đang tải");
   const authenticationLabel = authentication?.status === "opening" ? t("Opening browser", "Đang mở trình duyệt")
     : authentication?.status === "completing" ? t("Completing sign-in", "Đang hoàn tất đăng nhập")
     : t("Waiting for sign-in", "Đang chờ đăng nhập");
@@ -63,7 +74,7 @@ export function AccountPage({ app }: RouteProps) {
       <header className="page-heading">
         <span className={`status-badge ${signedIn ? "status-success" : configured ? "status-neutral" : "status-warning"}`}>
           <span />
-          {authenticating ? authenticationLabel : commerce?.status ?? t("Loading", "Đang tải")}
+          {authenticating ? authenticationLabel : statusLabel}
         </span>
       </header>
 
@@ -90,7 +101,7 @@ export function AccountPage({ app }: RouteProps) {
 
               <dl className="detail-list">
                 <div><dt>{t("Session", "Phiên")}</dt><dd>{signedIn ? t("Active", "Đang hoạt động") : t("Signed out", "Đã đăng xuất")}</dd></div>
-                <div><dt>{t("Access state", "Trạng thái truy cập")}</dt><dd>{checkoutOpen ? t("Refresh required", "Cần đồng bộ") : commerce?.status ?? t("Loading", "Đang tải")}</dd></div>
+                <div><dt>{t("Access state", "Trạng thái truy cập")}</dt><dd>{checkoutOpen ? t("Refresh required", "Cần đồng bộ") : statusLabel}</dd></div>
               </dl>
 
               <div className="button-row account-actions">
@@ -185,7 +196,6 @@ export function AccountPage({ app }: RouteProps) {
           <div className="browse-plans-action">
             <button type="button" className="button button-primary"
               disabled={disabled || !commerce?.plansAvailable}
-              aria-describedby={commerce?.plansAvailable ? "plans-web-hint" : undefined}
               onClick={() => {
                 setPlansFailure(false);
                 void run(t("Opening plans website", "Đang mở trang gói"), async () => {
@@ -195,7 +205,6 @@ export function AccountPage({ app }: RouteProps) {
               }}>
               {t("View more plan", "Xem thêm gói")} <ExternalLink size={16} aria-hidden="true" />
             </button>
-            {commerce?.plansAvailable && <p id="plans-web-hint">{t("After paying on the web, return here to sync your access.", "Sau khi thanh toán trên web, quay lại đây để đồng bộ.")}</p>}
             {plansFailure && <p role="alert">{t("Could not open the browser. Please try again.", "Không mở được trình duyệt. Vui lòng thử lại.")}</p>}
           </div>
         </section>
