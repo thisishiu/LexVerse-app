@@ -21,7 +21,7 @@ it("retains the ended video until ready, holds the last frame, then fades", () =
   fireEvent.ended(video);
   act(() => vi.advanceTimersByTime(2000));
   expect(onComplete).not.toHaveBeenCalled();
-  expect(video).toHaveAttribute("src", "/videos/lexverse_intro.mp4");
+  expect(video).toHaveAttribute("src", "/videos/lexverse_intro_white_sound.mp4");
 
   view.rerender(<StartupIntro ready onComplete={onComplete} />);
   act(() => vi.advanceTimersByTime(700));

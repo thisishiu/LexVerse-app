@@ -70,7 +70,7 @@ export function StartupIntro({ ready, onComplete }: { ready: boolean; onComplete
     >
       <video
         ref={video}
-        src="/videos/lexverse_intro.mp4"
+        src="/videos/lexverse_intro_white_sound.mp4"
         autoPlay
         playsInline
         preload="auto"
