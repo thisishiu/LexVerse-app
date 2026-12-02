@@ -61,7 +61,7 @@ function reportHeight() {
   const section = content.querySelector<HTMLElement>(".terms");
   // Measure natural prose height, not the viewport-constrained container, to avoid resize feedback.
   const details = section?.querySelector<HTMLElement>(".term-details");
-  const panelHeight = section ? (section.querySelector("header")?.getBoundingClientRect().height ?? 0) + (details?.scrollHeight ?? 0) + 24 : 0;
+  const panelHeight = section ? (section.querySelector("header")?.getBoundingClientRect().height ?? 0) + (details?.scrollHeight ?? 0) + 29 : 0;
   const height = (article.querySelector(".translation-body")?.getBoundingClientRect().height ?? 0) + panelHeight + 40;
   transport?.postMessage({ type: "height", value: Math.ceil(height) });
 }
